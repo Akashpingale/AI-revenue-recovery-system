@@ -1,0 +1,335 @@
+from __future__ import annotations
+
+from enum import Enum
+
+
+class StrEnum(str, Enum):
+    def __str__(self) -> str:
+        return self.value
+
+
+class ProvenanceTag(StrEnum):
+    REAL = "REAL"
+    SIMULATED = "SIMULATED"
+    SYNTHETIC = "SYNTHETIC"
+    MOCKED = "MOCKED"
+    ESTIMATED = "ESTIMATED"
+
+
+class RiskCategory(StrEnum):
+    A_FAILED_PAYMENT = "A_FAILED_PAYMENT"
+    B_TRANSIENT_DEGRADATION = "B_TRANSIENT_DEGRADATION"
+    C_CHECKOUT_ABANDONMENT = "C_CHECKOUT_ABANDONMENT"
+    D_SUBSCRIPTION_FAILURE = "D_SUBSCRIPTION_FAILURE"
+    E_MANDATE_FAILURE = "E_MANDATE_FAILURE"
+    F_OVERDUE_INVOICE = "F_OVERDUE_INVOICE"
+    G_BROKEN_PROMISE = "G_BROKEN_PROMISE"
+    H_SYSTEMIC_DEGRADATION = "H_SYSTEMIC_DEGRADATION"
+    I_CHURN_SIGNAL = "I_CHURN_SIGNAL"
+    J_DO_NOT_PURSUE = "J_DO_NOT_PURSUE"
+    UNCLASSIFIED = "UNCLASSIFIED"
+
+
+RISK_WINDOW_HOURS: dict[RiskCategory, int] = {
+    RiskCategory.A_FAILED_PAYMENT: 48,
+    RiskCategory.B_TRANSIENT_DEGRADATION: 6,
+    RiskCategory.C_CHECKOUT_ABANDONMENT: 24,
+    RiskCategory.D_SUBSCRIPTION_FAILURE: 72,
+    RiskCategory.E_MANDATE_FAILURE: 96,
+    RiskCategory.F_OVERDUE_INVOICE: 720,
+    RiskCategory.G_BROKEN_PROMISE: 336,
+    RiskCategory.H_SYSTEMIC_DEGRADATION: 24,
+    RiskCategory.I_CHURN_SIGNAL: 720,
+    RiskCategory.J_DO_NOT_PURSUE: 0,
+    RiskCategory.UNCLASSIFIED: 24,
+}
+
+RISK_LABEL: dict[RiskCategory, str] = {
+    RiskCategory.A_FAILED_PAYMENT: "Failed payment",
+    RiskCategory.B_TRANSIENT_DEGRADATION: "Transient degradation",
+    RiskCategory.C_CHECKOUT_ABANDONMENT: "Checkout abandonment",
+    RiskCategory.D_SUBSCRIPTION_FAILURE: "Subscription renewal failure",
+    RiskCategory.E_MANDATE_FAILURE: "Mandate failure",
+    RiskCategory.F_OVERDUE_INVOICE: "Overdue invoice",
+    RiskCategory.G_BROKEN_PROMISE: "Broken promise-to-pay",
+    RiskCategory.H_SYSTEMIC_DEGRADATION: "Systemic degradation",
+    RiskCategory.I_CHURN_SIGNAL: "Churn signal",
+    RiskCategory.J_DO_NOT_PURSUE: "Deliberately not pursued",
+    RiskCategory.UNCLASSIFIED: "Unclassified",
+}
+
+
+class CaseState(StrEnum):
+    DETECTED = "DETECTED"
+    QUALIFIED = "QUALIFIED"
+    DIAGNOSED = "DIAGNOSED"
+    ACTION_SELECTED = "ACTION_SELECTED"
+    POLICY_CHECKED = "POLICY_CHECKED"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    EXECUTING = "EXECUTING"
+    WAITING = "WAITING"
+    RECOVERED = "RECOVERED"
+    ESCALATED = "ESCALATED"
+    EXPIRED = "EXPIRED"
+    POLICY_BLOCKED = "POLICY_BLOCKED"
+    NON_RECOVERABLE = "NON_RECOVERABLE"
+
+
+TERMINAL_CASE_STATES: frozenset[CaseState] = frozenset(
+    {
+        CaseState.RECOVERED,
+        CaseState.EXPIRED,
+        CaseState.POLICY_BLOCKED,
+        CaseState.NON_RECOVERABLE,
+        CaseState.ESCALATED,
+    }
+)
+
+ACTIVE_CASE_STATES: frozenset[CaseState] = frozenset(
+    {
+        CaseState.DETECTED,
+        CaseState.QUALIFIED,
+        CaseState.DIAGNOSED,
+        CaseState.ACTION_SELECTED,
+        CaseState.POLICY_CHECKED,
+        CaseState.AWAITING_APPROVAL,
+        CaseState.EXECUTING,
+        CaseState.WAITING,
+    }
+)
+
+
+class ActionType(StrEnum):
+    RETRY_PAYMENT = "RETRY_PAYMENT"
+    WAIT_AND_RETRY = "WAIT_AND_RETRY"
+    SEND_PAYMENT_LINK = "SEND_PAYMENT_LINK"
+    SEND_REMINDER = "SEND_REMINDER"
+    OFFER_PREAPPROVED_INCENTIVE = "OFFER_PREAPPROVED_INCENTIVE"
+    REQUEST_ALTERNATE_PAYMENT_METHOD = "REQUEST_ALTERNATE_PAYMENT_METHOD"
+    ESCALATE_TO_HUMAN = "ESCALATE_TO_HUMAN"
+    PAUSE_WORKFLOW = "PAUSE_WORKFLOW"
+    DO_NOTHING = "DO_NOTHING"
+
+
+class StopReason(StrEnum):
+    PAYMENT_SUCCEEDED = "PAYMENT_SUCCEEDED"
+    RETRY_LIMIT_REACHED = "RETRY_LIMIT_REACHED"
+    WINDOW_EXPIRED = "WINDOW_EXPIRED"
+    CUSTOMER_OPTED_OUT = "CUSTOMER_OPTED_OUT"
+    CUSTOMER_DECLINED = "CUSTOMER_DECLINED"
+    RISK_THRESHOLD_EXCEEDED = "RISK_THRESHOLD_EXCEEDED"
+    SYSTEMIC_FAILURE = "SYSTEMIC_FAILURE"
+    ECONOMICALLY_IRRATIONAL = "ECONOMICALLY_IRRATIONAL"
+    FATIGUE_CEILING_REACHED = "FATIGUE_CEILING_REACHED"
+    HUMAN_ESCALATION_REQUIRED = "HUMAN_ESCALATION_REQUIRED"
+    MERCHANT_DISABLED = "MERCHANT_DISABLED"
+    DUPLICATE_EVENT = "DUPLICATE_EVENT"
+    REFUNDED = "REFUNDED"
+    DISPUTED = "DISPUTED"
+    DUPLICATE_PAYMENT = "DUPLICATE_PAYMENT"
+    BELOW_MIN_CASE_VALUE = "BELOW_MIN_CASE_VALUE"
+    DO_NOT_PURSUE = "DO_NOT_PURSUE"
+    LOW_CONFIDENCE = "LOW_CONFIDENCE"
+    POLICY_BLOCKED = "POLICY_BLOCKED"
+    APPROVAL_TIMEOUT = "APPROVAL_TIMEOUT"
+    TRUTH_CHANGED_BEFORE_EXECUTION = "TRUTH_CHANGED_BEFORE_EXECUTION"
+    AMOUNT_MISMATCH = "AMOUNT_MISMATCH"
+    PRE_DEBIT_NOTICE_MISSING = "PRE_DEBIT_NOTICE_MISSING"
+    OUTBID_BY_HIGHER_VALUE_CASE = "OUTBID_BY_HIGHER_VALUE_CASE"
+    BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
+    NO_LEGAL_ACTION = "NO_LEGAL_ACTION"
+    SUPPRESSED_BY_INCIDENT = "SUPPRESSED_BY_INCIDENT"
+
+
+CANONICAL_STOP_REASONS: tuple[StopReason, ...] = (
+    StopReason.PAYMENT_SUCCEEDED,
+    StopReason.RETRY_LIMIT_REACHED,
+    StopReason.WINDOW_EXPIRED,
+    StopReason.CUSTOMER_OPTED_OUT,
+    StopReason.CUSTOMER_DECLINED,
+    StopReason.RISK_THRESHOLD_EXCEEDED,
+    StopReason.SYSTEMIC_FAILURE,
+    StopReason.ECONOMICALLY_IRRATIONAL,
+    StopReason.FATIGUE_CEILING_REACHED,
+    StopReason.HUMAN_ESCALATION_REQUIRED,
+    StopReason.MERCHANT_DISABLED,
+    StopReason.DUPLICATE_EVENT,
+)
+
+STOP_REASON_COPY: dict[StopReason, str] = {
+    StopReason.PAYMENT_SUCCEEDED: "Payment came through \u2014 workflow closed.",
+    StopReason.RETRY_LIMIT_REACHED: "Retry limit reached.",
+    StopReason.WINDOW_EXPIRED: "Recovery window closed.",
+    StopReason.CUSTOMER_OPTED_OUT: "Customer opted out of messages. No further contact.",
+    StopReason.CUSTOMER_DECLINED: "Customer declined. Stopped on request.",
+    StopReason.RISK_THRESHOLD_EXCEEDED: "Dispute risk too high to pursue.",
+    StopReason.SYSTEMIC_FAILURE: "Paused: gateway degradation detected.",
+    StopReason.ECONOMICALLY_IRRATIONAL: "Not worth pursuing \u2014 expected value below cost.",
+    StopReason.FATIGUE_CEILING_REACHED: "Customer has had too many contacts recently. Holding off.",
+    StopReason.HUMAN_ESCALATION_REQUIRED: "Sent to your queue for a decision.",
+    StopReason.MERCHANT_DISABLED: "Agent disabled by merchant.",
+    StopReason.DUPLICATE_EVENT: "Duplicate event ignored.",
+    StopReason.REFUNDED: "Payment was already refunded. Recovery is incoherent.",
+    StopReason.DISPUTED: "Payment is under dispute. Not pursued.",
+    StopReason.DUPLICATE_PAYMENT: "Duplicate payment suspected. Pursuing would double-charge.",
+    StopReason.BELOW_MIN_CASE_VALUE: "Below the minimum case value you set.",
+    StopReason.DO_NOT_PURSUE: "Recoverable, but should not be pursued.",
+    StopReason.LOW_CONFIDENCE: "Diagnosis confidence too low to act automatically.",
+    StopReason.POLICY_BLOCKED: "Blocked by your policy.",
+    StopReason.APPROVAL_TIMEOUT: "Approval window passed with no decision.",
+    StopReason.TRUTH_CHANGED_BEFORE_EXECUTION: "Payment state changed before we acted. Action cancelled.",
+    StopReason.AMOUNT_MISMATCH: "Amount changed unexpectedly. Halted and escalated.",
+    StopReason.PRE_DEBIT_NOTICE_MISSING: "Mandate retry blocked \u2014 pre-debit notice missing.",
+    StopReason.OUTBID_BY_HIGHER_VALUE_CASE: "A higher-value case is using this customer's contact budget.",
+    StopReason.BUDGET_EXHAUSTED: "Daily intervention budget exhausted.",
+    StopReason.NO_LEGAL_ACTION: "No legal action available for this case.",
+    StopReason.SUPPRESSED_BY_INCIDENT: "Frozen while an incident is open.",
+}
+
+
+class AttributionClass(StrEnum):
+    DIRECTLY_RECOVERED = "DIRECTLY_RECOVERED"
+    LIKELY_RECOVERED = "LIKELY_RECOVERED"
+    NATURAL_RECOVERY = "NATURAL_RECOVERY"
+    UNKNOWN = "UNKNOWN"
+    NOT_RECOVERED = "NOT_RECOVERED"
+
+
+class FailureClass(StrEnum):
+    TRANSIENT = "transient"
+    PERMANENT = "permanent"
+    CUSTOMER_ACTION_REQUIRED = "customer_action_required"
+    SYSTEMIC = "systemic"
+    UNKNOWN = "unknown"
+
+
+class FailureCode(StrEnum):
+    GATEWAY_TIMEOUT = "GATEWAY_TIMEOUT"
+    ISSUER_UNAVAILABLE = "ISSUER_UNAVAILABLE"
+    NETWORK_ERROR = "NETWORK_ERROR"
+    INSUFFICIENT_FUNDS = "INSUFFICIENT_FUNDS"
+    DO_NOT_HONOUR = "DO_NOT_HONOUR"
+    CARD_EXPIRED = "CARD_EXPIRED"
+    INVALID_VPA = "INVALID_VPA"
+    MANDATE_REVOKED = "MANDATE_REVOKED"
+    LIMIT_EXCEEDED = "LIMIT_EXCEEDED"
+    AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"
+    RISK_BLOCKED = "RISK_BLOCKED"
+    GATEWAY_DEGRADED = "GATEWAY_DEGRADED"
+
+
+class Rail(StrEnum):
+    UPI = "UPI"
+    UPI_AUTOPAY = "UPI_AUTOPAY"
+    CARD = "CARD"
+    CARD_EMANDATE = "CARD_EMANDATE"
+    NETBANKING = "NETBANKING"
+    WALLET = "WALLET"
+    NACH = "NACH"
+    PPI = "PPI"
+
+
+class Channel(StrEnum):
+    SMS = "sms"
+    EMAIL = "email"
+    WHATSAPP = "whatsapp"
+    VOICE = "voice"
+
+
+class AutonomyMode(StrEnum):
+    SHADOW = "SHADOW"
+    REVIEW_FIRST = "REVIEW_FIRST"
+    AUTONOMOUS = "AUTONOMOUS"
+
+
+class PolicyResultKind(StrEnum):
+    ALLOW = "ALLOW"
+    DENY = "DENY"
+    REQUIRE_APPROVAL = "REQUIRE_APPROVAL"
+    DOWNGRADE = "DOWNGRADE"
+
+
+class Actor(StrEnum):
+    AGENT = "agent"
+    POLICY = "policy"
+    EXECUTOR = "executor"
+    HUMAN = "human"
+    SYSTEM = "system"
+
+
+class RootCause(StrEnum):
+    TRANSIENT_GATEWAY_TIMEOUT = "TRANSIENT_GATEWAY_TIMEOUT"
+    ISSUER_TEMPORARY_UNAVAILABLE = "ISSUER_TEMPORARY_UNAVAILABLE"
+    NETWORK_INTERRUPTION = "NETWORK_INTERRUPTION"
+    BANK_SIDE_TEMPORARY_DECLINE = "BANK_SIDE_TEMPORARY_DECLINE"
+    INSUFFICIENT_BALANCE = "INSUFFICIENT_BALANCE"
+    TRANSACTION_LIMIT_EXCEEDED = "TRANSACTION_LIMIT_EXCEEDED"
+    AUTHENTICATION_ABANDONED = "AUTHENTICATION_ABANDONED"
+    EXPIRED_PAYMENT_INSTRUMENT = "EXPIRED_PAYMENT_INSTRUMENT"
+    INVALID_PAYMENT_IDENTIFIER = "INVALID_PAYMENT_IDENTIFIER"
+    MANDATE_NOT_ACTIVE = "MANDATE_NOT_ACTIVE"
+    MANDATE_NOTICE_MISSING = "MANDATE_NOTICE_MISSING"
+    RISK_ENGINE_BLOCK = "RISK_ENGINE_BLOCK"
+    SYSTEMIC_GATEWAY_DEGRADATION = "SYSTEMIC_GATEWAY_DEGRADATION"
+    CHECKOUT_FRICTION_DROPOFF = "CHECKOUT_FRICTION_DROPOFF"
+    PRICE_SENSITIVITY_DROPOFF = "PRICE_SENSITIVITY_DROPOFF"
+    BUYER_CASHFLOW_DELAY = "BUYER_CASHFLOW_DELAY"
+    DISPUTED_OR_DUPLICATE_CHARGE = "DISPUTED_OR_DUPLICATE_CHARGE"
+    UNKNOWN_INSUFFICIENT_EVIDENCE = "UNKNOWN_INSUFFICIENT_EVIDENCE"
+
+
+ROOT_CAUSE_FAMILY: dict[RootCause, FailureClass] = {
+    RootCause.TRANSIENT_GATEWAY_TIMEOUT: FailureClass.TRANSIENT,
+    RootCause.ISSUER_TEMPORARY_UNAVAILABLE: FailureClass.TRANSIENT,
+    RootCause.NETWORK_INTERRUPTION: FailureClass.TRANSIENT,
+    RootCause.BANK_SIDE_TEMPORARY_DECLINE: FailureClass.TRANSIENT,
+    RootCause.INSUFFICIENT_BALANCE: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.TRANSACTION_LIMIT_EXCEEDED: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.AUTHENTICATION_ABANDONED: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.EXPIRED_PAYMENT_INSTRUMENT: FailureClass.PERMANENT,
+    RootCause.INVALID_PAYMENT_IDENTIFIER: FailureClass.PERMANENT,
+    RootCause.MANDATE_NOT_ACTIVE: FailureClass.PERMANENT,
+    RootCause.MANDATE_NOTICE_MISSING: FailureClass.PERMANENT,
+    RootCause.RISK_ENGINE_BLOCK: FailureClass.PERMANENT,
+    RootCause.SYSTEMIC_GATEWAY_DEGRADATION: FailureClass.SYSTEMIC,
+    RootCause.CHECKOUT_FRICTION_DROPOFF: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.PRICE_SENSITIVITY_DROPOFF: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.BUYER_CASHFLOW_DELAY: FailureClass.CUSTOMER_ACTION_REQUIRED,
+    RootCause.DISPUTED_OR_DUPLICATE_CHARGE: FailureClass.PERMANENT,
+    RootCause.UNKNOWN_INSUFFICIENT_EVIDENCE: FailureClass.UNKNOWN,
+}
+
+
+class Segment(StrEnum):
+    HIGH_VALUE_REPEAT = "HIGH_VALUE_REPEAT"
+    NEW = "NEW"
+    LOW_VALUE = "LOW_VALUE"
+    SUBSCRIPTION = "SUBSCRIPTION"
+    B2B = "B2B"
+    HIGHLY_ENGAGED = "HIGHLY_ENGAGED"
+    LOW_ENGAGEMENT = "LOW_ENGAGEMENT"
+    PREVIOUSLY_RECOVERED = "PREVIOUSLY_RECOVERED"
+    REPEAT_FAILURE = "REPEAT_FAILURE"
+    STANDARD = "STANDARD"
+
+
+class Language(StrEnum):
+    EN = "en"
+    HI = "hi"
+    HI_EN = "hi-en"
+    MR = "mr"
+
+
+class ExperimentArm(StrEnum):
+    TREATMENT = "TREATMENT"
+    CONTROL = "CONTROL"
+
+
+class OutcomeType(StrEnum):
+    PAYMENT_CAPTURED = "PAYMENT_CAPTURED"
+    LINK_PAID = "LINK_PAID"
+    CUSTOMER_RESPONDED = "CUSTOMER_RESPONDED"
+    CUSTOMER_DECLINED = "CUSTOMER_DECLINED"
+    NO_RESPONSE = "NO_RESPONSE"
+    DELIVERY_UNCONFIRMED = "DELIVERY_UNCONFIRMED"
+    OPTED_OUT = "OPTED_OUT"

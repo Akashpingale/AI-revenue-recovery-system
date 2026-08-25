@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "dataset": "dev",
+    "seed": 2002,
+    "provenance": "SYNTHETIC",
+    "world_now": "2026-08-25T10:00:00",
+    "world_start": "2026-07-26T10:00:00",
+    "days": 30,
+    "generator_version": "1.0.0",
+    "holdout_mode": false,
+    "event_count": 18362
+  },
+  "distribution": {
+    "transactions": 12000,
+    "failed_transactions": 2556,
+    "failure_rate": 0.213,
+    "failure_code_mix": {
+      "INSUFFICIENT_FUNDS": 0.2594,
+      "GATEWAY_TIMEOUT": 0.2152,
+      "ISSUER_UNAVAILABLE": 0.1342,
+      "AUTHENTICATION_FAILED": 0.079,
+      "NETWORK_ERROR": 0.0728,
+      "MANDATE_REVOKED": 0.0575,
+      "DO_NOT_HONOUR": 0.0548,
+      "LIMIT_EXCEEDED": 0.0423,
+      "RISK_BLOCKED": 0.0364,
+      "CARD_EXPIRED": 0.0274,
+      "INVALID_VPA": 0.0207,
+      "GATEWAY_DEGRADED": 0.0004
+    },
+    "natural_recovery_rate": 0.2676,
+    "natural_recovery_by_reliability": {
+      "low": 0.2439,
+      "high": 0.2925
+    },
+    "race_window_rate": 0.01205,
+    "duplicate_events": 120,
+    "duplicate_event_rate": 0.00654,
+    "event_type_mix": {
+      "payment.captured": 9505,
+      "checkout.started": 3530,
+      "payment.failed": 2467,
+      "checkout.abandoned": 1351,
+      "mandate.pre_debit_notice_sent": 644,
+      "invoice.overdue": 255,
+      "promise_to_pay.created": 211,
+      "subscription.renewal_failed": 106,
+      "promise_to_pay.broken": 77,
+      "customer.opted_out": 52,
+      "mandate.failed": 47,
+      "mandate.revoked": 42,
+      "payment.refunded": 40,
+      "payment.disputed": 29,
+      "gateway.degraded": 3,
+      "gateway.recovered": 3
+    },
+    "customers": 2000,
+    "opted_out_customers": 52,
+    "checkout_sessions": 3500,
+    "abandoned_sessions": 1343,
+    "subscriptions": 900,
+    "invoices": 700,
+    "overdue_invoices": 255,
+    "promises": 210,
+    "broken_promises": 77,
+    "outages": 3
+  }
+}
